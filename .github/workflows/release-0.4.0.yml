@@ -1,4 +1,4 @@
-name: Vayolaunch 0.4.0 Alpha
+name: Vayolaunch 0.4.0
 on:
   workflow_dispatch:
   push:
@@ -19,43 +19,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Package source at this commit
-        run: |
-          mkdir -p outputs
-          git archive --format=zip --prefix=Vayolaunch-0.4.0/ -o outputs/Vayolaunch-0.4.0-source.zip "$GITHUB_SHA"
-          unzip -tq outputs/Vayolaunch-0.4.0-source.zip
-      - name: Verify the published web installer
-        continue-on-error: true
-        run: |
-          curl -fsSL --retry 2 --max-time 100 -o web.exe https://vayolaunch.buddingleaf1024.chatgpt.site/Vayolaunch-Web-Setup-0.4.0.exe
-          echo '513301d48bb3b6d75a31247190cf5b65b67d83cd84163ab4dccb0113f8f3badb  web.exe' | sha256sum -c -
-          mv web.exe outputs/Vayolaunch-Web-Setup-0.4.0.exe
-      - name: Set up Go for the optional offline distribution
-        id: go
-        uses: actions/setup-go@v5
-        continue-on-error: true
-        with:
-          go-version-file: src/go.mod
-          cache: false
-      - name: Test and build both Windows packages
-        if: steps.go.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 12
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y nsis
-          python3 scripts/build.py --full
-          unzip -tq Vayolaunch-0.4.0-win64.zip
-          mv Vayolaunch-Setup-0.4.0.exe Vayolaunch-0.4.0-win64.zip outputs/
-          if [ ! -f outputs/Vayolaunch-Web-Setup-0.4.0.exe ]; then
-            mv Vayolaunch-Web-Setup-0.4.0.exe outputs/
-          fi
-      - name: Publish source and available installers
+      - name: Publish existing release without replacing its files
+        id: existing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd outputs
-          sha256sum * > ../SHA256SUMS.txt
-          mv ../SHA256SUMS.txt .
-          gh release create v0.4.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Vayolaunch 0.4.0 Alpha' --notes-file ../RELEASE.md ./*
-          gh release view v0.4.0 --repo "$GITHUB_REPOSITORY" --json url,assets --jq '{url, files: [.assets[].name]}'
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/releases"
+          gh api "$api/tags/v0.4.0" > "$RUNNER_TEMP/previous.json"
+          jq -e '.id == 496949699 and .tag_name == "v0.4.0" and (.assets | length) == 5 and all(.assets[]; .state == "uploaded")' "$RUNNER_TEMP/previous.json"
+          jq -n --rawfile notes RELEASE.md '{name:"Vayolaunch 0.4.0", body:$notes, prerelease:false, draft:false, make_latest:"true"}' |
+            gh api --method PATCH "$api/496949699" --input - --jq '.html_url'
+          gh api "$api/latest" > "$RUNNER_TEMP/latest.json"
+          jq -e --slurpfile previous "$RUNNER_TEMP/previous.json" '
+            .id == $previous[0].id and .prerelease == false and .draft == false and
+            ([.assets[].id] | sort) == ([$previous[0].assets[].id] | sort)
+          ' "$RUNNER_TEMP/latest.json"

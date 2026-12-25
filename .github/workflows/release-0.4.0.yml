@@ -1,0 +1,61 @@
+name: Vayolaunch 0.4.0 Alpha
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-0.4.0.yml']
+
+permissions:
+  contents: write
+
+concurrency: vayolaunch-release-0.4.0
+
+jobs:
+  publish:
+    if: github.repository == 'Vayolauncher/launcher' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package source at this commit
+        run: |
+          mkdir -p outputs
+          git archive --format=zip --prefix=Vayolaunch-0.4.0/ -o outputs/Vayolaunch-0.4.0-source.zip "$GITHUB_SHA"
+          unzip -tq outputs/Vayolaunch-0.4.0-source.zip
+      - name: Verify the published web installer
+        continue-on-error: true
+        run: |
+          curl -fsSL --retry 2 --max-time 100 -o web.exe https://vayolaunch.buddingleaf1024.chatgpt.site/Vayolaunch-Web-Setup-0.4.0.exe
+          echo '513301d48bb3b6d75a31247190cf5b65b67d83cd84163ab4dccb0113f8f3badb  web.exe' | sha256sum -c -
+          mv web.exe outputs/Vayolaunch-Web-Setup-0.4.0.exe
+      - name: Set up Go for the optional offline distribution
+        id: go
+        uses: actions/setup-go@v5
+        continue-on-error: true
+        with:
+          go-version-file: src/go.mod
+          cache: false
+      - name: Test and build both Windows packages
+        if: steps.go.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nsis
+          python3 scripts/build.py --full
+          unzip -tq Vayolaunch-0.4.0-win64.zip
+          mv Vayolaunch-Setup-0.4.0.exe Vayolaunch-0.4.0-win64.zip outputs/
+          if [ ! -f outputs/Vayolaunch-Web-Setup-0.4.0.exe ]; then
+            mv Vayolaunch-Web-Setup-0.4.0.exe outputs/
+          fi
+      - name: Publish source and available installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd outputs
+          sha256sum * > ../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt .
+          gh release create v0.4.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Vayolaunch 0.4.0 Alpha' --notes-file ../RELEASE.md ./*
+          gh release view v0.4.0 --repo "$GITHUB_REPOSITORY" --json url,assets --jq '{url, files: [.assets[].name]}'

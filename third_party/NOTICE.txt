@@ -1,0 +1,37 @@
+CustomSkinLoader Universal 15.2 by xfl03 and contributors, GPL-3.0-only
+Unmodified mod, embedded in Vayolaunch and also in sources/Vayolaunch/data.
+Source in csl-source.zip. https://github.com/xfl03/MCCustomSkinLoader/releases/tag/v15.2
+
+Eclipse Temurin Windows x64 JRE, OpenJDK HotSpot
+Copyright Oracle and/or its affiliates and OpenJDK contributors. GPL v2 with Classpath Exception where specified.
+See each unchanged distribution in runtime for its licenses and third-party notices. Source and builds by release
+
+Java 8
+https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u514-b01
+https://github.com/adoptium/jdk8u/tree/jdk8u514-b01_adopt
+
+Java 17
+https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21.1%2B2
+https://github.com/adoptium/jdk17u/tree/jdk-17.0.21.1+2_adopt
+
+Java 21
+https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13.1%2B2
+https://github.com/adoptium/jdk21u/tree/jdk-21.0.13.1+2_adopt
+
+Java 25
+https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2
+https://github.com/adoptium/jdk25u/tree/jdk-25.0.5.1+2_adopt
+
+Metadata
+
+https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
+https://meta.fabricmc.net/v2/versions/intermediary
+https://modrinth.com/mod/customskinloader
+
+Forge and LAN+ are downloaded separately at the user's request.
+https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+https://maven.minecraftforge.net/net/minecraftforge/forge/
+https://modrinth.com/mod/lanplus
+https://github.com/BgameXL/LanPlus
+https://docs.ntfy.sh/subscribe/api/
+https://docs.ntfy.sh/publish/

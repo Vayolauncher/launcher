@@ -1,0 +1,1 @@
+{"name":"vayolaunch-promo","private":true,"version":"0.4.0","scripts":{"cover":"node render.cjs cover","frames":"node render.cjs preview 1.5 13.2 27.1"},"dependencies":{"@napi-rs/canvas":"0.1.100"}}

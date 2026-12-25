@@ -1,0 +1,98 @@
+{
+  "1.21.1 Fabric": {
+    "game_versions": [
+      "1.21.1"
+    ],
+    "id": "6poWfnNB",
+    "project_id": "Oa7hwPmG",
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "files": [
+      {
+        "id": "Gjodgwzg",
+        "hashes": {
+          "sha1": "ea0438d9752f82ffb3dc5b9bb6afc4e571131937",
+          "sha512": "b0fbbeae56553ed47d22318056eac6e31eaaecea913da04adf1f3fce2270795d71fed45eed9749ad5e5ed501028252776b36ea7e2ec9b92ed18fab9dfdbc915d"
+        },
+        "url": "https://cdn.modrinth.com/data/Oa7hwPmG/versions/6poWfnNB/LanPlus-2.2.8%2B1.21.1-fabric.jar",
+        "filename": "LanPlus-2.2.8+1.21.1-fabric.jar",
+        "primary": true,
+        "size": 881248,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ],
+    "version_type": "release",
+    "name": "LAN+ v2.2.8 (Fabric/Quilt)"
+  },
+  "1.20.1 Forge": {
+    "game_versions": [
+      "1.20.1"
+    ],
+    "id": "41yctfXg",
+    "project_id": "Oa7hwPmG",
+    "loaders": [
+      "forge"
+    ],
+    "files": [
+      {
+        "id": "HiFUmHlY",
+        "hashes": {
+          "sha512": "6b16935ff1989005d8ad8326e75a5463c4964ba2243f6878bbdbff8a37c989da6e9707bb924fc865249e64c2321c660e7fdda1e5ed12e1c3f08d16e8c6c38b61",
+          "sha1": "e3a88894d598c104b902c92a9b0062b5a28fccfc"
+        },
+        "url": "https://cdn.modrinth.com/data/Oa7hwPmG/versions/41yctfXg/LanPlus-forge-2.2.7.jar",
+        "filename": "LanPlus-forge-2.2.7.jar",
+        "primary": true,
+        "size": 851051,
+        "file_type": null
+      }
+    ],
+    "dependencies": [],
+    "version_type": "release",
+    "name": "LAN+ 2.2.7 (Forge)"
+  },
+  "1.20.1 Fabric": {
+    "game_versions": [
+      "1.20.1"
+    ],
+    "id": "x9lziCNa",
+    "project_id": "Oa7hwPmG",
+    "loaders": [
+      "fabric"
+    ],
+    "files": [
+      {
+        "id": "37pLrOFx",
+        "hashes": {
+          "sha512": "5394843607fba4507f7f1afa73104f10e9f027cd7e341ebd11139e2e488a5388db2b6cb282f8e9a1cb35156474a91b5b45d250ed73f98e8dba316d3007b07077",
+          "sha1": "c5973cc8a94617d9446f53b69e6554c84bab6ebd"
+        },
+        "url": "https://cdn.modrinth.com/data/Oa7hwPmG/versions/x9lziCNa/LanPlus-fabric-2.2.7.jar",
+        "filename": "LanPlus-fabric-2.2.7.jar",
+        "primary": true,
+        "size": 846158,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ],
+    "version_type": "release",
+    "name": "LAN+ 2.2.7 (Fabric)"
+  }
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vayolaunch — лаунчер для Minecraft Java Edition</title>
+<meta name="description" content="Скачать Vayolaunch для Windows 10 и 11 x64. Выбирай среди 936 версий Minecraft, устанавливай моды для Fabric и Forge, играй с друзьями через LAN+.">
+<meta name="theme-color" content="#0c0b14">
+<link rel="icon" href="mark.svg"><link rel="preload" href="manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="site.css"><script defer src="data.js"></script><script defer src="site.js"></script>
+</head>
+<body id="top">
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="windows" viewBox="0 0 24 24"><path d="M1 4.2 10.1 3v8.1H1zM11.5 2.8 23 1.2v9.9H11.5zM1 12.6h9.1v8.3L1 19.6zM11.5 12.6H23v10.2l-11.5-1.6z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="preview" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+<a class="brand" href="#top"><img src="mark.svg" alt="" width="42" height="42">Vayolaunch</a>
+<nav id="links"><a href="#features">Возможности</a><a href="#versions">Версии</a><a href="#setup">Установка</a><a href="#faq">Вопросы</a></nav>
+<a class="button topdl" href="https://vayolaunch.buddingleaf1024.chatgpt.site/Vayolaunch-Web-Setup-0.4.0.exe" download><svg><use href="#down"/></svg>Скачать</a>
+<button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</div></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div class="land"></div>
+<div class="wrap intro">
+<div class="status"><i></i>Версия 0.4.0 <span>Alpha</span></div>
+<h1 id="title">Vayo<span>launch</span></h1>
+<p>Лаунчер для Minecraft Java Edition с модами, скинами Ely.by и игрой с друзьями.</p>
+<div class="cta">
+<a class="button main" href="https://vayolaunch.buddingleaf1024.chatgpt.site/Vayolaunch-Web-Setup-0.4.0.exe" download><svg><use href="#windows"/></svg>Скачать для Windows</a>
+<button class="button tour"><svg><use href="#preview"/></svg>Обзор лаунчера</button>
+</div>
+<div class="spec">Windows 10 / 11 x64 <b>·</b> 9,9 МБ <b>·</b> Java установится автоматически</div>
+</div>
+</section>
+<div class="wrap">
+<section id="features" class="features" aria-label="Возможности">
+<a href="#versions"><img src="block.svg" alt=""><strong>936 версий</strong><span>От ранних сборок до новых релизов Minecraft</span></a>
+<button data-slide="1"><img src="crystal.svg" alt=""><strong>Forge и Fabric</strong><span>Моды с автоматической установкой зависимостей</span></button>
+<a href="#skins"><img src="shirt.svg" alt=""><strong>Скины Ely.by</strong><span>Один ник для твоего скина и игрового профиля</span></a>
+<button data-slide="2"><img src="duo.svg" alt=""><strong>Игра с друзьями</strong><span>Приглашения в свой мир через LAN+ без VPN</span></button>
+</section>
+<section class="block" id="versions">
+<div class="headline"><div><div class="kicker">Каталог</div><h2>Выбери свою версию</h2></div><p>Проверь, какие загрузчики, скины и комнаты доступны в Vayolaunch 0.4.0.</p></div>
+<div class="directory">
+<div class="tools">
+<label class="search"><svg><use href="#search"/></svg><input id="query" type="search" aria-label="Номер версии или год" placeholder="Версия или год" maxlength="70"></label>
+<div class="filters" aria-label="Фильтр версий">
+<button data-f="all" aria-pressed="true">Все</button><button data-f="release">Релизы</button><button data-f="snapshot">Снапшоты</button><button data-f="forge">Forge</button><button data-f="fabric">Fabric</button><button data-f="skins">Ely.by</button><button data-f="lan">LAN+</button>
+</div></div>
+<div class="vrow labels"><span>Minecraft</span><span>Дата выхода</span><span>Загрузчики</span><span>Скины</span><span>Комнаты LAN+</span></div>
+<div id="rows"></div><div class="pager"><span aria-live="polite" id="count"></span><div><button id="prev" aria-label="Предыдущая страница"><svg><use href="#arrow"/></svg></button><span id="current"></span><button id="next" aria-label="Следующая страница"><svg><use href="#arrow"/></svg></button></div></div>
+</div>
+<p class="muted note">Все версии можно выбрать с Vanilla. Доступность файлов зависит от Mojang. Наличие версии в списке не гарантирует запуск на конкретном компьютере.</p>
+</section>
+<section class="block guide" id="setup">
+<div class="steps"><div class="kicker">Установка</div><h2>От скачивания до игры</h2>
+<ol>
+<li><h3>Запусти установщик</h3><p>Выбери папку, например D:\Games\Vayolaunch. Мастер сам загрузит Java с GitHub, для этого понадобится ещё около 192 МБ трафика.</p></li>
+<li><h3>Настрой профиль</h3><p>Нажми на номер версии рядом с «Играть». Выбери Vanilla, Fabric или Forge и укажи свой ник.</p></li>
+<li><h3>Нажми «Играть»</h3><p>При первом запуске лаунчер загрузит файлы выбранной версии. Моды можно добавить через «Каталог».</p></li>
+</ol>
+<a class="button main" href="https://vayolaunch.buddingleaf1024.chatgpt.site/Vayolaunch-Web-Setup-0.4.0.exe" download><svg><use href="#down"/></svg>Скачать установщик</a>
+</div>
+<div class="device">
+<button data-slide="0" aria-label="Открыть обзор лаунчера"><img src="home.png" alt="Главное окно Vayolaunch" loading="lazy" width="1280" height="840"></button>
+<div class="subline"><span>Vayolaunch 0.4.0 Alpha</span><button class="tour">Обзор лаунчера <svg><use href="#arrow"/></svg></button></div>
+</div></section>
+<section class="block faq" id="faq">
+<div><div class="kicker">Помощь</div><h2>Частые вопросы</h2></div>
+<div>
+<details><summary>Как зайти в мир друга?</summary><p>Оба откройте «Друзья» и выберите одинаковый профиль. Подойдут 1.20.1 Forge, 1.20.1 Fabric или 1.21.1 Fabric. Сверьте моды, установите LAN+ и запустите игру.</p><p>В LAN+ Friends добавьте друг друга через Add и Requests. Хозяин выбирает Host a World → Invite only, отмечает друга и нажимает Host now. Гость принимает приглашение. Для локальных ников нужна опция Allow non-premium. Имена в этом режиме не проверяются, поэтому приглашайте только знакомых и сохраните копию мира.</p><p>Соединение зависит от внешнего сервиса LAN+. Пока вы играете, хозяин должен оставаться в игре. <button data-slide="2" class="text">Показать раздел «Друзья»</button></p></details>
+<details><summary>Почему поиск не находит игрока?</summary><p>Другу нужно открыть Vayolaunch, ввести ник и нажать «Стать видимым». Поиск передаёт хеш ника через ntfy.sh и показывает выбранную версию и загрузчик. По умолчанию видимость выключена. Даже если поиск недоступен, можно обменяться приглашениями прямо в LAN+.</p></details>
+<details id="skins"><summary>Как подключить скины Ely.by?</summary><p><a href="https://account.ely.by/register" target="_blank" rel="noopener noreferrer">Зарегистрируйся на Ely.by</a>, <a href="https://ely.by/skins" target="_blank" rel="noopener noreferrer">выбери скин</a> и укажи тот же ник в лаунчере. Выберите совместимую версию и включите Ely.by на обоих компьютерах. Затем перезапустите игру. Сервер или другие моды могут влиять на видимость скинов.</p></details>
+<details><summary>Можно ли установить на другой диск?</summary><p>Да. Выбери папку в мастере установки. Данные игры окажутся рядом с программой в VayolaunchData. Windows, браузер и установщик могут создавать временные и системные файлы на C.</p></details>
+<details><summary>Как обновиться и сохранить миры?</summary><p>Закрой игру и старый лаунчер. Сделай резервную копию VayolaunchData и выбери папку с Vayolaunch.exe в установщике. Для удаления программы запусти Uninstall-Vayolaunch.exe в этой папке. Данные профилей и миров сохранятся.</p></details>
+<details><summary>Что нужно для запуска?</summary><p>Windows 10 или 11 x64, Edge или Chrome для окна приложения и подключение к интернету для загрузки файлов. Используй Minecraft Java Edition, на которую у тебя есть право. В этой альфа-версии доступны локальные профили. Вход Microsoft и Realms не настроены.</p></details>
+<details><summary>Как проверить установщик?</summary><p>Сборка 0.4.0 Alpha не подписана цифровым сертификатом. Полный запуск на Windows и игра через интернет с двух компьютеров пока не проверены. Сравни SHA-256 скачанного EXE с контрольной суммой ниже.</p><code>513301d48bb3b6d75a31247190cf5b65b67d83cd84163ab4dccb0113f8f3badb</code><button class="text" id="copy">Скопировать SHA-256</button></details>
+</div></section>
+</div></main>
+<footer><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" alt="" width="35" height="35">Vayolaunch</a><p>Независимый проект. Не связан с Mojang или Microsoft.<br>Игра Minecraft в комплект не входит.</p><a href="#top">Наверх ↑</a></div></footer>
+<dialog id="gallery" aria-labelledby="caption"><div class="dialogtop"><strong id="caption"></strong><button id="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button></div>
+<img id="shot" alt="" width="1280" height="840"><div class="gallerybar"><button id="back" aria-label="Назад"><svg><use href="#arrow"/></svg></button><div id="dots"></div><button id="forward" aria-label="Далее"><svg><use href="#arrow"/></svg></button></div>
+</dialog>
+</body></html>

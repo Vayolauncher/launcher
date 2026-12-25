@@ -1,0 +1,17 @@
+VayolaunchData/
+Vayolaunch/
+node_modules/
+*.exe
+*.log
+*.part
+*.dat
+.env
+.env.*
+client-id.txt
+.DS_Store
+/outputs/
+/tmp/
+*.mp4
+*.wav
+/film/still*.jpg
+/Vayolaunch-Cover.jpg

@@ -39,6 +39,7 @@ var progress atomic.Value
 
 type Object = map[string]any
 type Request struct {
+	Mods                                            bool
 	Action, ID, Nick, Query, Kind, MC, Name, Loader string
 	Skins                                           bool
 	Offset                                          int
@@ -230,6 +231,19 @@ func action(r Request) (any, error) {
 		self = session.Name
 	}
 	switch r.Action {
+	case "browseGame":
+		return browseGame()
+	case "bestiaLink":
+		return nil, openPath("https://terabox.com/s/1sqbheAZ6f-gbLktdFVGafw")
+	case "import", "bestia":
+		if running.Load() {
+			return nil, errors.New("Сначала закрой игру")
+		}
+		n, e := importGame(r)
+		if e != nil {
+			return nil, e
+		}
+		s.ID = n.ID
 	case "visible":
 		if e := visibility.start(self, p); e != nil {
 			return nil, e

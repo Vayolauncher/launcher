@@ -61,7 +61,7 @@ def main():
     if not args.no_installer:
         nsis(True)
     if args.full:
-        with zipfile.ZipFile(root / 'Vayolaunch-0.4.0-win64.zip', 'w') as archive:
+        with zipfile.ZipFile(root / 'Vayolaunch-0.4.1-win64.zip', 'w') as archive:
             for f in files + [app / 'SHA256.txt']:
                 method = zipfile.ZIP_STORED if f.suffix in ('.zip', '.jar', '.png') else zipfile.ZIP_DEFLATED
                 archive.write(f, f.relative_to(root), compress_type=method)

@@ -32,7 +32,7 @@ func fetch(address string) (io.ReadCloser, error) {
 	if e != nil {
 		return nil, e
 	}
-	q.Header.Set("User-Agent", "Vayolaunch/0.4.0 (Windows; personal Minecraft launcher)")
+	q.Header.Set("User-Agent", "Vayolaunch/0.4.1 (Windows; personal Minecraft launcher)")
 	res, e := client.Do(q)
 	if e != nil {
 		return nil, e

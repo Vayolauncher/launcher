@@ -2,7 +2,10 @@ package main
 
 import (
 	"errors"
+	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 	"unsafe"
@@ -37,4 +40,44 @@ func lockData() error {
 		return errors.New("Папка занята или недоступна. Закрой предыдущее окно Vayolaunch и повтори запуск через пару минут.")
 	}
 	return nil
+}
+
+func defenderScan(path string) error {
+	exe := filepath.Join(os.Getenv("ProgramFiles"), "Windows Defender", "MpCmdRun.exe")
+	cmd := exec.Command(exe, "-Scan", "-ScanType", "3", "-File", path, "-DisableRemediation")
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	if cmd.Run() != nil {
+		return errors.New("Defender обнаружил угрозу или не смог завершить проверку. Мод не установлен")
+	}
+	return nil
+}
+
+func browseGame() (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	ole := syscall.NewLazyDLL("ole32.dll")
+	hr, _, _ := ole.NewProc("OleInitialize").Call(0)
+	if hr > 1 {
+		return "", errors.New("Вставь путь к папке вручную")
+	}
+	defer ole.NewProc("OleUninitialize").Call()
+	shell := syscall.NewLazyDLL("shell32.dll")
+	var name, path [260]uint16
+	bi := struct {
+		owner, root     uintptr
+		display, title  *uint16
+		flags           uint32
+		callback, param uintptr
+		image           int32
+	}{display: &name[0], title: ptr("Выбери папку Minecraft"), flags: 0x51}
+	item, _, _ := shell.NewProc("SHBrowseForFolderW").Call(uintptr(unsafe.Pointer(&bi)))
+	if item == 0 {
+		return "", nil
+	}
+	defer ole.NewProc("CoTaskMemFree").Call(item)
+	ok, _, _ := shell.NewProc("SHGetPathFromIDListW").Call(item, uintptr(unsafe.Pointer(&path[0])))
+	if ok == 0 {
+		return "", errors.New("Вставь путь вручную")
+	}
+	return syscall.UTF16ToString(path[:]), nil
 }

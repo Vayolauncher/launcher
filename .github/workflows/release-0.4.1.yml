@@ -1,0 +1,44 @@
+name: Vayolaunch 0.4.1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-0.4.1.yml']
+permissions:
+  contents: write
+concurrency: vayolaunch-release-0.4.1
+jobs:
+  publish:
+    if: github.repository == 'Vayolauncher/launcher' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: src/go.mod
+          cache: false
+      - name: Test and package Windows x64
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nsis zip
+          python3 scripts/build.py --full
+          mkdir outputs
+          mv Vayolaunch-Setup-0.4.1.exe Vayolaunch-Web-Setup-0.4.1.exe Vayolaunch-0.4.1-win64.zip outputs/
+          zip -qr outputs/Vayolaunch-0.4.1-update.zip Vayolaunch -x 'Vayolaunch/runtime/*'
+          git archive --format=zip --prefix=Vayolaunch-0.4.1/ -o outputs/Vayolaunch-0.4.1-source.zip "$GITHUB_SHA"
+          for file in outputs/*.zip; do unzip -tq "$file"; done
+          (cd Vayolaunch && sha256sum --quiet -c SHA256.txt)
+          (cd outputs && sha256sum * > ../SHA256SUMS.txt)
+          mv SHA256SUMS.txt outputs/
+      - name: Publish latest release and verify assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.4.1 --target "$GITHUB_SHA" --latest --title 'Vayolaunch 0.4.1' --notes-file RELEASE-0.4.1.md outputs/*
+          gh release view v0.4.1 --json url,assets,isDraft,isPrerelease --jq '{url,isDraft,isPrerelease,files:[.assets[]|{name,size}]}'
+          gh release download v0.4.1 --dir verify
+          (cd verify && sha256sum -c SHA256SUMS.txt)
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)" = v0.4.1

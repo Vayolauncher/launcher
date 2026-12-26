@@ -87,7 +87,7 @@ function discover(){
 const types={release:'Релизы',snapshot:'Снапшоты',old_beta:'Бета',old_alpha:'Альфа'};
 const shortType={release:'Релиз',snapshot:'Снапшот',old_snapshot:'Ранний снапшот',old_beta:'Бета',old_alpha:'Альфа',experiment:'Эксперимент'};
 let editions=null;
-async function picker(separate=false){
+async function picker(separate=false,source=null){
  editions??=await api('versions');
  let chosen=editions[0];
  modal.classList.add('picker');
@@ -98,13 +98,14 @@ async function picker(separate=false){
  <div class="between"><small id="found"></small><small id="selection"></small></div>
  <div class="filter"><label>${separate?'Название профиля':'Версия Minecraft'}<input id="name" maxlength="36" placeholder="Автоматически" ${separate?'':'readonly'}></label><label>Загрузчик<select id="loader"><option value="Fabric">Fabric</option><option value="Forge">Forge</option><option value="Vanilla">Vanilla</option></select></label></div>
  <label class="skincheck"><input type="checkbox" id="autocsl"><span id="compat"></span></label>`,
- separate?'Создать профиль':'Выбрать версию',async()=>{
- apply(await api(separate?'create':'choose',{mc:chosen.Version,name:$('#name').value.trim(),loader:$('#loader').value,skins:$('#autocsl').checked}));show('home');toast('Выбрано · '+p.MC+' · '+p.Loader);
+ source?'Скопировать в новый профиль':separate?'Создать профиль':'Выбрать версию',async()=>{
+ if(source)toast('Копирование файлов…',false,true);
+ apply(await api(source?'import':separate?'create':'choose',{...source,mc:chosen.Version,name:$('#name').value.trim(),loader:$('#loader').value,skins:$('#autocsl').checked}));show('home');toast('Выбрано · '+p.MC+' · '+p.Loader);
  });
  const group=$('#group'),field=$('#vquery'),box=$('#versions'),loader=$('#loader'),toggle=$('#autocsl');
  function availability(){
  const ok=chosen?.Skins&&loader.value!=='Vanilla';
- toggle.checked=!!ok;toggle.disabled=!ok;
+ toggle.checked=!!ok&&!source;toggle.disabled=!ok;
  $('#compat').textContent=ok?'Подключить Ely.by из комплекта':chosen?.Skins?'Для скинов Ely.by выбери Fabric или Forge':'Для этой версии нет встроенной поддержки Ely.by';
  $('#name').placeholder=chosen?loader.value+' '+chosen.Version:'Автоматически';
  }
@@ -129,12 +130,14 @@ async function picker(separate=false){
  box.scrollTop=0;choose(first&&values.includes(chosen)?chosen:values[0],true);
  }
  box.onclick=e=>{const el=e.target.closest('button');if(el)choose(editions.find(v=>v.Version===el.dataset.mc))};
+ if(source){toggle.parentElement.hidden=true;toggle.parentElement.style.display='none';chosen=editions.find(v=>v.Version===p.MC)||chosen}
  loader.onchange=availability;group.onchange=()=>render();field.oninput=()=>render();render(true);field.focus();
 }
 
 function profiles(){
  content.innerHTML=`<div class="between"><button class="text" data-do="refresh">${I('refresh')}Обновить</button><button class="primary" data-do="new">${I('plus')}Создать профиль</button></div>
- <p class="hint">У каждого профиля свои моды, настройки и миры.</p>
+ <div class="strip row"><div class="grow"><b>Из другого лаунчера</b><small>Скопировать миры и настройки в новый профиль</small></div><button data-do="importFolder">${I('folder')}Импорт папки</button></div>
+ <div class="strip row"><div class="grow"><b>Señor Bestia</b><small>Forge 1.20.1 · Установка из своего JAR</small></div><button data-do="bestiaLink">Источник</button><button data-do="bestia">Установить</button></div>
  <div class="profiles">${state.profiles.map(a=>`<button class="profile ${p.ID===a.ID?'selected':''}" data-id="${esc(a.ID)}"><i class="badge">${I('cube')}</i><span class="grow"><b>${esc(a.Name)}</b><small>${esc(a.Loader)} · ${esc(a.MC)} &nbsp; / &nbsp; Модов · ${a.Counts.mod||0}</small></span>${a.Rooms?'<span class="pill">LAN+</span>':''}${a.Ely?'<span class="pill green">Ely.by</span>':''}${p.ID===a.ID?I('check'):'Выбрать'}</button>`).join('')}</div>
  <div class="strip row"><div class="grow"><b>Готовые сборки</b><small>Импортируй сборку с Modrinth в отдельный профиль.</small></div><button data-cat="modpack" class="text">К сборкам ${I('arrow')}</button></div>`;
 }
@@ -227,7 +230,7 @@ function settings(){
  <div class="panel"><h2>Запуск Minecraft</h2><p>Vayolaunch сам запускает Minecraft Java Edition. Java 8, 17, 21 и 25 уже в комплекте. Файлы игры и библиотеки загружаются при первом запуске каждой версии.</p>
  <button class="primary" data-do="account">${I('account')}Игровой профиль</button></div>
  <div class="panel"><h3>Версии Minecraft · ${state.count}</h3><p>Список доступен без интернета. Обновление проверит новые версии в каталогах Mojang и Fabric.</p><button data-do="updateList">${I('refresh')}Обновить список версий</button></div>
- <div class="panel"><h3>Vayolaunch · 0.4.0 Alpha</h3><small>Windows x64 · Vanilla, Fabric и Forge · Каталог Modrinth · Скины Ely.by через CustomSkinLoader. Независимый проект, не связан с Mojang или Microsoft.</small></div>`;
+ <div class="panel"><h3>Vayolaunch · 0.4.1 Alpha</h3><small>Windows x64 · Vanilla, Fabric и Forge · Каталог Modrinth · Скины Ely.by через CustomSkinLoader. Независимый проект, не связан с Mojang или Microsoft.</small></div>`;
 }
 function ask(title,body,label,fn){
  modal.innerHTML='<h2>'+esc(title)+'</h2>'+body+'<div class="actions"><button data-do="cancel">Отмена</button><button class="primary" data-do="ok">'+esc(label)+'</button></div>';
@@ -278,6 +281,16 @@ document.addEventListener('click',e=>{
  case 'retry':show();break;
  case 'refresh':await sync();show();break;
  case 'remember':apply(await api('nick',{nick:$('#nick').value.trim()}));toast('Ник сохранён для предпросмотра');setTimeout(()=>{if(page==='skins')$('#lookup').requestSubmit()},50);break;
+ case 'importFolder':
+ ask('Импорт папки Minecraft',`<p>Закрой игру в другом лаунчере. Выбери папку с saves или её родительскую папку с .minecraft.</p>
+ <div class="row"><input class="grow" id="sourcePath" placeholder="Путь к папке .minecraft" autofocus><button data-do="browseGame">Обзор…</button></div>
+ <p>Скопируем миры, настройки игры, список серверов, скриншоты, ресурс-паки и шейдеры. Оригиналы останутся на месте.</p>
+ <label class="skincheck"><input type="checkbox" id="copyMods">Моды JAR и их настройки</label>
+ <small>Копируй только проверенные моды. На следующем шаге укажи ту же версию игры и загрузчик, что в старом лаунчере.</small>`,'Выбрать версию',()=>picker(true,{query:$('#sourcePath').value,mods:$('#copyMods').checked}));break;
+ case 'browseGame':{const path=await api('browseGame');if(path)$('#sourcePath').value=path;break}
+ case 'bestiaLink':await api('bestiaLink');break;
+ case 'bestia':
+ ask('Señor Bestia · Forge 1.20.1',`<p>Скачай senorbestia-1.0.0.jar по ссылке BloqueDeLava. В проводнике выбери «Копировать как путь» и вставь сюда.</p><button data-do="bestiaLink">Открыть TeraBox</button><label>Путь к файлу<input id="jarPath" placeholder="senorbestia-1.0.0.jar"></label><small>Проверим копию через Microsoft Defender и создадим отдельный профиль. Проверка не гарантирует безопасность. Игра не запустится автоматически.</small>`,'Проверить и добавить',async()=>{toast('Проверка JAR…',false,true);apply(await api('bestia',{query:$('#jarPath').value}));show('profiles');toast('Профиль Señor Bestia создан')});break;
  case 'new':return picker(true);
  case 'versions':return picker();
  case 'withskins':await picker();$('#group').value='skins';$('#group').onchange();break;

@@ -6,17 +6,17 @@ ManifestDPIAware true
 !include "FileFunc.nsh"
 !include "x64.nsh"
 !include "WinVer.nsh"
-!define VERSION "0.4.0"
+!define VERSION "0.4.1"
 !define APP "Vayolaunch"
 !define BIN "..\Vayolaunch"
-Name "Vayolaunch 0.4.0"
+Name "Vayolaunch 0.4.1"
 Caption "Установка Vayolaunch"
-BrandingText "Vayolaunch  •  0.4.0 Alpha"
+BrandingText "Vayolaunch  •  0.4.1 Alpha"
 !ifdef WEB
-OutFile "..\Vayolaunch-Web-Setup-0.4.0.exe"
+OutFile "..\Vayolaunch-Web-Setup-0.4.1.exe"
 !define RUNTIMEINFO "Мастер автоматически скачает Java с серверов Eclipse Adoptium на GitHub (192 МБ). Потребуется интернет."
 !else
-OutFile "..\Vayolaunch-Setup-0.4.0.exe"
+OutFile "..\Vayolaunch-Setup-0.4.1.exe"
 !define RUNTIMEINFO "Java 8, 17, 21 и 25 уже в комплекте. Отдельная установка Java не нужна."
 !endif
 SetCompressor lzma
@@ -25,10 +25,10 @@ CRCCheck force
 InstallDir "$LOCALAPPDATA\Vayolaunch"
 ShowInstDetails show
 ShowUninstDetails show
-VIProductVersion "0.4.0.0"
+VIProductVersion "0.4.1.0"
 VIAddVersionKey /LANG=1049 "ProductName" "Vayolaunch"
-VIAddVersionKey /LANG=1049 "ProductVersion" "0.4.0"
-VIAddVersionKey /LANG=1049 "FileVersion" "0.4.0.0"
+VIAddVersionKey /LANG=1049 "ProductVersion" "0.4.1"
+VIAddVersionKey /LANG=1049 "FileVersion" "0.4.1.0"
 VIAddVersionKey /LANG=1049 "FileDescription" "Установщик Vayolaunch для Windows x64"
 VIAddVersionKey /LANG=1049 "LegalCopyright" "Vayolaunch • 2026"
 !define MUI_ICON "..\src\icon.ico"
@@ -37,7 +37,7 @@ VIAddVersionKey /LANG=1049 "LegalCopyright" "Vayolaunch • 2026"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "banner.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Установка Vayolaunch"
-!define MUI_WELCOMEPAGE_TEXT "Лаунчер для Minecraft Java Edition$\r$\nВерсия 0.4.0 Alpha  •  Windows x64$\r$\n$\r$\n${RUNTIMEINFO}$\r$\n$\r$\nВыбери папку с запасом места под игру и моды. Если обновляешь лаунчер, закрой его и игру. Миры и профили останутся в папке VayolaunchData.$\r$\n$\r$\nПри первом запуске каждой версии файлы игры загружаются через интернет."
+!define MUI_WELCOMEPAGE_TEXT "Лаунчер для Minecraft Java Edition$\r$\nВерсия 0.4.1 Alpha  •  Windows x64$\r$\n$\r$\n${RUNTIMEINFO}$\r$\n$\r$\nВыбери папку с запасом места под игру и моды. Если обновляешь лаунчер, закрой его и игру. Миры и профили останутся в папке VayolaunchData.$\r$\n$\r$\nПри первом запуске каждой версии файлы игры загружаются через интернет."
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_DIRECTORYPAGE_TEXT_TOP "Выбери папку Vayolaunch. В ней будут храниться лаунчер, Java, миры и моды. Можно выбрать другой диск. Для обновления укажи существующую папку Vayolaunch."
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckDirectory
@@ -144,7 +144,7 @@ Section "Vayolaunch"
   ClearErrors
   FileOpen $0 "$INSTDIR\.vayolaunch-setup" w
   IfErrors denied
-  FileWrite $0 "Vayolaunch 0.4.0"
+  FileWrite $0 "Vayolaunch 0.4.1"
   FileClose $0
   Goto begin
   denied:

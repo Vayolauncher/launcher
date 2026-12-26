@@ -56,7 +56,7 @@ func sendSignal(ctx context.Context, topic, message string) error {
 	}
 	req.Header.Set("X-Cache", "no")
 	req.Header.Set("X-Firebase", "no")
-	req.Header.Set("User-Agent", "Vayolaunch/0.4.0")
+	req.Header.Set("User-Agent", "Vayolaunch/0.4.1")
 	res, e := discoveryClient.Do(req)
 	if e != nil {
 		return e
@@ -76,7 +76,7 @@ func listenSignals(ctx context.Context, topic string, open func() error, message
 	if e != nil {
 		return e
 	}
-	req.Header.Set("User-Agent", "Vayolaunch/0.4.0")
+	req.Header.Set("User-Agent", "Vayolaunch/0.4.1")
 	idle := time.AfterFunc(12*time.Second, cancel)
 	defer idle.Stop()
 	res, e := discoveryClient.Do(req)

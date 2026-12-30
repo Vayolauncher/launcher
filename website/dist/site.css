@@ -107,3 +107,10 @@ h1{font-size:clamp(64px,9vw,84px)}.intro p{max-width:355px;font-size:18px}
 .headline p{font-size:14px}.block{padding:50px 0}.tools{gap:10px;padding:14px}.filters{gap:1px}.filters button{font-size:13px;padding:8px}.vrow.labels,.vrow time{display:none}.vrow{display:flex;flex-wrap:wrap;gap:5px 14px;padding:14px 17px;border-top:1px solid var(--line);border-bottom:none}.ver{width:100%;display:flex;gap:9px;align-items:center}.vrow .no{display:none}.vrow .yes,.vrow span{font-size:13px}.room:before{content:"LAN+ · "}.pager{padding:13px;gap:4px;border-top:1px solid var(--line)}.pager>div{gap:6px}.pager span{font-size:12px}.pager svg{width:17px;height:17px}.guide li{padding-left:45px}.subline{font-size:12px}.faq{gap:26px}summary{font-size:16px}.guide li p,details p{font-size:14px}footer p{order:3}footer .wrap{gap:12px}.dialogtop,.gallerybar{padding:9px 11px}#caption{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.changes{display:grid;grid-template-columns:1.08fr 1fr;gap:clamp(28px,5vw,84px);align-items:center}
+.changes p{color:#c7c4d8;line-height:1.65;margin:16px 0}
+.changes .button{margin-top:8px;border:1px solid #7356a9;background:#2c2145;color:#eee6ff;max-width:100%;height:auto;min-height:50px;padding:12px 18px;font-size:16px;white-space:normal}
+.changes .button:hover{background:#403060}
+.changes .updateHelp,.spec,.kicker,.subline{font-size:14px}
+.updateHelp a{color:var(--violet);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:850px){.changes{grid-template-columns:1fr}.changes .device{order:2}}

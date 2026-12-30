@@ -34,6 +34,9 @@ func importCopy(src, dst string) error {
 	}
 	_, e = io.Copy(out, in)
 	end := out.Close()
+	if e != nil || end != nil {
+		os.Remove(dst)
+	}
 	if e != nil {
 		return e
 	}

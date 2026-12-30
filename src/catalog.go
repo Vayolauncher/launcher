@@ -281,6 +281,9 @@ func install(p Profile, project, kind string, ely bool) (any, error) {
 	for i, t := range a.queue {
 		name := t.f.Filename
 		dest := join(p.game(), folders[t.kind], name)
+		if exists(join(localFolder(p, t.kind, true), name)) {
+			return nil, errf("Сначала включи %s в разделе «Библиотека»", name)
+		}
 		if exists(dest) {
 			if !matches(dest, t.f.Hashes.SHA512) {
 				return nil, errf("Файл %s уже существует и отличается", name)

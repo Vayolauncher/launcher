@@ -99,3 +99,23 @@ dialog.picker{width:min(595px,94vw);max-height:94vh;overflow:auto}
 @media(max-width:1080px){.buddygrid .panel{padding:18px}.role button{font-size:13px}}
 @media(max-width:825px){.buddygrid{grid-template-columns:1fr}.together{padding:22px}.buddy span{display:none}}
 @media(max-width:600px){aside{overflow-x:auto}.nav{min-width:39px;width:13vw}#account .buddy{display:none}.pairs button{font-size:12px;padding:8px}.launchrow .primary{font-size:14px;padding:12px}.together p{font-size:13px}.together{background-position:center}.launchrow .change{padding:4px}#account button{overflow-wrap:anywhere}}
+
+/* Profile library */
+.profileTools,.localItem{display:flex;align-items:center;gap:14px}
+.profileTools{background:linear-gradient(110deg,#28203e,#191825 72%);padding:19px 22px;border:1px solid #39314f;border-radius:16px;flex-wrap:wrap}
+.activeTools,.panel .profileTools{margin-top:16px}
+.profileTools small,.localItem small{display:block;margin-top:5px}
+.profileTools .grow{min-width:130px}
+.localSearch{flex-wrap:wrap}.localSearch input{min-width:140px}
+#localTabs span{font-size:13px;opacity:.76;font-weight:500}
+.localTable{background:#171720;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.localItem{padding:16px 19px}.localItem+.localItem{border-top:1px solid var(--line)}
+.localItem button{font-size:14px;min-width:116px;padding:10px 13px}
+.localItem.inactive b,.inactive .localStatus{color:var(--muted)}
+.localStatus{font-size:14px;color:#88e6bd}
+.localStatus:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 7px 2px}
+.emptyLocal{text-align:center;padding:46px 16px}.emptyLocal>i{color:var(--accent);margin-bottom:15px}
+#browseError{color:#ffa5b4}#profileTitle{margin-bottom:20px}
+aside{overflow-y:auto}
+@media(max-width:740px){.localStatus,.localItem .badge{display:none}.localItem{padding:13px;gap:7px}.localItem button{min-width:0}.head,.head .row{flex-wrap:wrap}.profileTools{padding:14px}.profileTools .grow{flex-basis:100%}}
+@media(max-width:550px){.nav{width:11vw}aside{overflow-y:visible}}

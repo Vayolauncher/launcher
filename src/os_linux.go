@@ -11,3 +11,4 @@ func openPath(p string) error        { return errors.New("Только Windows")
 func lockData() error                { return nil }
 func defenderScan(path string) error { return errors.New("Требуется Microsoft Defender") }
 func browseGame() (string, error)    { return "", errors.New("Только Windows") }
+func browseJar() (string, error)     { return "", errors.New("Только Windows") }

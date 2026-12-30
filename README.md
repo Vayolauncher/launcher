@@ -1,10 +1,12 @@
-# Vayolaunch 0.4.1 Alpha
+# Vayolaunch 0.5.0 Alpha
 
 Лаунчер для Minecraft Java Edition под Windows 10 и 11 x64. Запускает игру напрямую, хранит профили рядом с программой и позволяет выбрать диск при установке.
 
 [Сайт и загрузка](https://vayolaunch.buddingleaf1024.chatgpt.site/) · [Релизы](https://github.com/Vayolauncher/launcher/releases) · [Инструкция](src/README.md)
 
 ![Главное окно Vayolaunch](website/dist/home.png)
+
+[Что нового в 0.5.0](RELEASE-0.5.0.md) · [Скачать обновление для 0.4.1](https://github.com/Vayolauncher/launcher/releases/download/v0.5.0/Vayolaunch-0.5.0-update.zip)
 
 ## Начало игры
 

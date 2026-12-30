@@ -3,6 +3,7 @@ document.addEventListener('error',e=>{if(e.target.matches?.('.item img')){e.targ
 const $=s=>document.querySelector(s), content=$('#content'), modal=$('#modal');
 const secret=location.hash.slice(1);
 const icons={
+ library:'M4 3v18M9 3v18M14 4l5 16M2 21h20',
  friends:'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20a8 7 0 0 1 16 0M17 4a4 4 0 0 1 0 8M18 14a6 6 0 0 1 4 6',
  home:'M3 10 12 3 21 10V20H15V14H9V20H3Z',
  discover:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -19,7 +20,7 @@ const icons={
 };
 const I=k=>'<i class="'+(k==='down'?'chev':'')+'"><svg viewBox="0 0 24 24" fill="'+(k==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg></i>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pages={home:'Главная',discover:'Каталог',profiles:'Мои профили',skins:'Скины',friends:'Друзья',settings:'Настройки'};
+const pages={home:'Главная',discover:'Каталог',profiles:'Мои профили',library:'Библиотека',skins:'Скины',friends:'Друзья',settings:'Настройки'};
 const cats={mod:'Моды',resourcepack:'Ресурс-паки',shader:'Шейдеры',modpack:'Сборки'};
 const colors=['#53358977','#286d5c77','#894a2e77','#31599277'];
 const art=[
@@ -33,7 +34,7 @@ function pixel(n){
  a[4].forEach((line,y)=>[...line].forEach((c,x)=>{if(+c)paths+='<path fill="'+a[c-1]+'" d="M'+x+' '+y+'h1v1h-1z"/>'}));
  return '<svg class="art" shape-rendering="crispEdges" viewBox="0 0 16 16">'+paths+'</svg>';
 }
-$('#menu').innerHTML=Object.keys(pages).slice(0,5).map(k=>'<button class="nav" data-page="'+k+'" title="'+pages[k]+'">'+I(k)+'<span>'+pages[k]+'</span></button>').join('');
+$('#menu').innerHTML=Object.keys(pages).slice(0,6).map(k=>'<button class="nav" data-page="'+k+'" title="'+pages[k]+'">'+I(k)+'<span>'+pages[k]+'</span></button>').join('');
 $('#folder').innerHTML=I('folder')+'<span>Папка игры</span>';$('#folder').title='Папка игры';
 $('#settings').innerHTML=I('settings')+'<span>Настройки</span>';$('#settings').title='Настройки';
 let state,p,page='home',kind='mod',query='',offset=0,stamp=0,waiting=false,timer,confirmAction,skinURL='',nick='';
@@ -57,30 +58,80 @@ function show(to=page){
  $('#page').textContent=pages[page];
  document.querySelectorAll('.nav').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
  $('#account').innerHTML=(page==='home'?'<button data-page="friends" class="buddy" title="Играть вместе">'+I('friends')+'<span>Друзья</span></button>':'')+'<button data-do="account"  title="Игровой ник и аккаунт"><span class="avatar">'+I('account')+'</span>'+esc(state.online||state.player||'Ввести ник')+I('down')+'</button>';
- ({home,discover,profiles,skins,friends,settings})[page]();
+ ({home,discover,profiles,library,skins,friends,settings})[page]();
 }
 function home(){
  content.innerHTML=`<div class="hero"><div><div class="eyebrow">${I('cube')} JAVA EDITION</div><h2>Minecraft</h2>
  <div class="actions"><button data-do="play" class="primary play">${I('play')}Играть</button>
  <button class="pick" data-do="versions" title="Выбрать версию игры"><span><b>${esc(p.Loader)} · ${esc(p.MC)}</b><small>${esc(p.Name)}</small></span>${I('down')}</button></div></div></div>
  <div class="quick"><b>Версии</b>${['26.4.1','1.21.1','1.20.1','1.16.5','1.12.2','1.8.9'].map(mc=>`<button data-quick="${mc}" class="${mc===p.MC?'chosen':''}">${mc}</button>`).join('')}<button class="all" data-do="versions">Все ${state.count} ${I('arrow')}</button></div>
- <div class="between head"><h2>Дополнения</h2><button class="text" data-page="discover">Весь каталог ${I('arrow')}</button></div>
+ <div class="between head"><h2>Дополнения</h2><div class="row"><button class="text" data-page="library">Установленные</button><button class="text" data-page="discover">Весь каталог ${I('arrow')}</button></div></div>
  <div class="tiles">${Object.keys(cats).map((k,n)=>`<button data-cat="${k}" class="tile" style="--tint:${colors[n]}">${I('out')}${pixel(n)}<span>${cats[k]}<small>${n==3?'Новый профиль':'Установлено · '+(p.Counts[k]||0)}</small></span></button>`).join('')}</div>
  <div class="strip row"><i class="badge">${I('skins')}</i><div class="grow"><b>Скины Ely.by</b><small>${p.Ely?'Подключены для профиля «'+esc(p.Name)+'»':'Проверь свой скин и скин друга по нику'}</small></div><button class="text" data-page="skins">${p.Ely?'Открыть':'Настроить'} ${I('right')}</button></div>`;
 }
+let section='mod', localQuery='';
+const localTitles={mod:'Моды',resourcepack:'Ресурс-паки',shader:'Шейдеры',world:'Миры',backup:'Копии'};
+const isBestia=q=>/^(senorbestia|сеньорбестия|сеньорбестиа|мистербист|mrbeast)(100jar)?$/.test(q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s._-]/g,''));
+function profileTools(active=false){
+ return `<div class="profileTools"><div class="grow"><b>${esc(p.Name)}</b><small>${esc(p.Loader)} · ${esc(p.MC)} · ${p.Memory} ГБ</small></div><button data-do="editProfile">${I('settings')}Настроить</button><button data-page="${active?'library':'profiles'}">${active?'Библиотека':'Сменить профиль'} ${I('right')}</button></div>`
+}
+function jarDialog(bestia){
+ const help=bestia?'Понадобится senorbestia-1.0.0.jar от BloqueDeLava. Файл не входит в комплект. Создадим отдельный профиль Forge 1.20.1.':'Профиль «'+esc(p.Name)+'» · '+esc(p.Loader)+' '+esc(p.MC)+'. Проверь версию игры и зависимости вручную.';
+ ask(bestia?'Señor Bestia · Forge 1.20.1':'Добавить мод из файла',`<p>${help}</p>
+ <label>Файл мода<div class="row"><input class="grow" id="jarPath" placeholder="Путь к файлу .jar"><button data-do="browseJar">Обзор…</button></div></label>
+ <p>Проверим копию через Microsoft Defender. Используй только файлы из надёжных источников. Проверка не гарантирует безопасность.</p>
+ ${bestia?'<button data-do="bestiaLink" class="text">TeraBox автора · может потребоваться вход '+I('out')+'</button>':''}<small id="browseError" role="alert"></small>`,'Проверить и добавить',async()=>{
+ toast('Проверка JAR…',false,true);
+ apply(await api(bestia?'bestia':'localJar',{query:$('#jarPath').value}));
+ section='mod';localQuery='';show('library');toast(bestia?'Профиль Señor Bestia создан':'Мод добавлен')
+ });
+}
+function library(){
+ const token=stamp,world=['world','backup'].includes(section);
+ content.innerHTML=profileTools()+`<div class="tabs" id="localTabs"></div>
+ <div class="search localSearch"><input type="search" aria-label="Поиск по файлам" id="localQuery" placeholder="Найти по названию" value="${esc(localQuery)}">
+ <button data-do="refresh" title="Обновить список" aria-label="Обновить список">${I('refresh')}</button>
+ ${world?'<button data-do="backups">'+I('folder')+'Папка копий</button>':(section==='mod'?'<button data-do="localJar">'+I('plus')+'Из JAR</button>':'')+'<button class="primary" data-cat="'+section+'">'+I('discover')+'Каталог</button>'}</div>
+ <div id="localRows"><p>Читаю файлы…</p></div>`;
+ api('library').then(files=>{
+ if(token!==stamp)return;
+ $('#localTabs').innerHTML=Object.entries(localTitles).map(([k,title])=>`<button data-section="${k}" class="${section===k?'chosen':''}">${title} <span>${files.filter(f=>f.Kind===k).length}</span></button>`).join('');
+ const rows=files.filter(f=>f.Kind===section);
+ function draw(){
+ const visible=rows.filter(f=>f.Name.toLowerCase().includes(localQuery.toLowerCase().trim()));
+ let summary=section==='world'?'Сделай копию перед установкой модов или сменой версии.':section==='backup'?'При восстановлении появится отдельная папка мира. Исходный мир сохранится.':'Включено · '+rows.filter(f=>!f.Off).length+' из '+rows.length+'   /   '+(rows.reduce((n,f)=>n+Math.max(f.Size,0),0)/1048576).toFixed(1)+' МБ в файлах';
+ $('#localRows').innerHTML='<p class="hint">'+summary+'</p>'+(visible.length?'<div class="localTable">'+visible.map(f=>{
+ const ext=world?'':f.Size<0?'Папка':f.Size<1048576?Math.ceil(f.Size/1024)+' КБ':(f.Size/1048576).toFixed(1)+' МБ';
+ const op=world?(section==='world'?'backup':'restore'):'toggle';
+ const title=world?(section==='world'?'Сделать копию':'Восстановить'):f.Off?'Включить':'Отключить';
+ return `<div class="localItem ${f.Off?'inactive':''}"><i class="badge">${I(world?'folder':'cube')}</i><div class="grow"><b>${esc(f.Name)}</b><small>${ext?ext+' · ':''}${esc(f.Date)}</small></div>
+ ${world?'':'<span class="localStatus">'+(f.Off?'Отключено':'Включено')+'</span>'}
+ <button data-do="${op}" data-name="${esc(f.Name)}" data-off="${f.Off}">${title}</button></div>`
+ }).join('')+'</div>':`<div class="panel emptyLocal">${I('folder')}<h3>${localQuery?'Совпадений нет':'Здесь пока пусто'}</h3>
+ ${localQuery?'<button data-do="clearLocal">Очистить поиск</button>':section==='world'?'<button data-do="importFolder">Импорт папки Minecraft</button>':world?'<button data-section="world">К мирам</button>':'<button data-cat="'+section+'">Выбрать в каталоге</button>'}</div>`);
+ }
+ $('#localQuery').oninput=e=>{localQuery=e.target.value;draw()};draw();
+ }).catch(e=>{if(token===stamp)$('#localRows').textContent=e.message})
+}
+
 function discover(){
  content.innerHTML=`<div class="between"><span class="pill">${I('cube')} ${esc(p.Name)} · ${esc(p.Loader)} ${esc(p.MC)}</span><button class="text" data-page="profiles">Сменить профиль ${I('right')}</button></div>
  <div class="tabs">${Object.keys(cats).map(k=>`<button data-cat="${k}" class="${kind==k?'chosen':''}">${cats[k]}</button>`).join('')}</div>
  <form class="search" id="find"><input id="q" maxlength="80" placeholder="Поиск на Modrinth" value="${esc(query)}"><button class="primary">${I('search')}Найти</button></form>
  <small>${({mod:'Обязательные зависимости из Modrinth установятся автоматически.',resourcepack:'После установки включи набор ресурсов в настройках игры.',shader:'Установим '+(p.Loader==='Forge'?'Oculus, если он доступен для версии':'Iris')+' с зависимостями. Выбери шейдер в настройках графики.',modpack:'Поддерживаются сборки Forge, Fabric и Vanilla с файлами Modrinth. Для каждой создаётся отдельный профиль.'})[kind]}</small>
+ <div id="externalResult"></div>
  <div id="results" class="results"><p>Загружаю каталог…</p></div>`;
  $('#find').onsubmit=e=>{e.preventDefault();query=$('#q').value.trim();offset=0;show()};
+ if(kind==='mod'&&isBestia(query)){
+ $('#externalResult').innerHTML=`<div class="strip row"><i class="badge">${I('cube')}</i><div class="grow"><b>Señor Bestia</b><small>Отдельный профиль Forge 1.20.1 · нужен локальный файл JAR</small><small>Текущий профиль останется без изменений.</small></div><button class="primary" data-do="bestia">Выбрать JAR</button></div>`;
+ $('#results').innerHTML='';return
+ }
  const id=stamp;
  api('search',{mc:p.MC,loader:p.Loader,kind,query,offset}).then(data=>{
  if(id!==stamp)return;
  $('#results').innerHTML=(data.hits||[]).map(h=>`<div class="item">${h.icon_url?'<img loading="lazy" src="'+esc(h.icon_url)+'" alt="">':''}
  <div class="grow"><h3>${esc(h.Title)}</h3><small>${esc(h.Author)} · ${h.Downloads.toLocaleString('ru-RU')} загрузок</small><p>${esc(h.Description)}</p></div>
- <button title="Установить" data-install="${esc(h.project_id)}" data-title="${esc(h.Title)}">${I('get')}Установить</button></div>`).join('')||'<p>Ничего не найдено. Проверь название или смени версию игры.</p>';
+ <button title="Установить" data-install="${esc(h.project_id)}" data-title="${esc(h.Title)}">${I('get')}Установить</button></div>`).join('')||'<div class="panel"><p>Нет результатов для '+esc(p.Loader)+' '+esc(p.MC)+'. Попробуй другую версию или название.</p><div class="row"><button data-do="versions">Выбрать версию</button>'+(kind==='mod'?'<button data-do="localJar">Добавить из JAR</button>':'')+'</div></div>';
  $('#results').innerHTML+=`<div class="between"><button data-do="prev" ${offset?'':'disabled'}>Назад</button><small>Страница ${offset/12+1}</small><button data-do="next" ${offset+12<data.total_hits?'':'disabled'}>Далее</button></div>`;
  }).catch(e=>{if(id===stamp)$('#results').innerHTML='<p>'+esc(e.message)+'</p><button data-do="retry">Повторить</button>'});
 }
@@ -126,7 +177,7 @@ async function picker(separate=false,source=null){
  const exact=values.find(v=>v.Version.toLowerCase()===q);
  if(exact){values.splice(values.indexOf(exact),1);values.unshift(exact)}
  $('#found').textContent='Найдено · '+values.length;
- box.innerHTML=values.map(v=>`<button class="vrow" data-mc="${esc(v.Version)}"><b>${esc(v.Version)}</b><small>${esc(shortType[v.Type]||v.Type)}</small><span>${v.Skins?'Ely.by':v.Fabric?'Fabric':''}</span><small>${esc(v.Date.slice(0,5))}</small></button>`).join('')||'<p>Совпадений нет. Измени фильтр или запрос.</p>';
+ box.innerHTML=values.map(v=>`<button class="vrow" data-mc="${esc(v.Version)}"><b>${esc(v.Version)}</b><small>${esc(shortType[v.Type]||v.Type)}</small><span>${v.Skins?'Ely.by':v.Fabric?'Fabric':''}</span><small>${esc(v.Date.slice(0,6))}</small></button>`).join('')||'<p>Совпадений нет. Измени фильтр или запрос.</p>';
  box.scrollTop=0;choose(first&&values.includes(chosen)?chosen:values[0],true);
  }
  box.onclick=e=>{const el=e.target.closest('button');if(el)choose(editions.find(v=>v.Version===el.dataset.mc))};
@@ -136,6 +187,7 @@ async function picker(separate=false,source=null){
 
 function profiles(){
  content.innerHTML=`<div class="between"><button class="text" data-do="refresh">${I('refresh')}Обновить</button><button class="primary" data-do="new">${I('plus')}Создать профиль</button></div>
+ <div class="activeTools">${profileTools(true)}</div>
  <div class="strip row"><div class="grow"><b>Из другого лаунчера</b><small>Скопировать миры и настройки в новый профиль</small></div><button data-do="importFolder">${I('folder')}Импорт папки</button></div>
  <div class="strip row"><div class="grow"><b>Señor Bestia</b><small>Forge 1.20.1 · Установка из своего JAR</small></div><button data-do="bestiaLink">Источник</button><button data-do="bestia">Установить</button></div>
  <div class="profiles">${state.profiles.map(a=>`<button class="profile ${p.ID===a.ID?'selected':''}" data-id="${esc(a.ID)}"><i class="badge">${I('cube')}</i><span class="grow"><b>${esc(a.Name)}</b><small>${esc(a.Loader)} · ${esc(a.MC)} &nbsp; / &nbsp; Модов · ${a.Counts.mod||0}</small></span>${a.Rooms?'<span class="pill">LAN+</span>':''}${a.Ely?'<span class="pill green">Ely.by</span>':''}${p.ID===a.ID?I('check'):'Выбрать'}</button>`).join('')}</div>
@@ -225,12 +277,12 @@ function friends(){
 }
 
 function settings(){
- content.innerHTML=`<div class="panel"><h2>Хранение файлов</h2><p class="hint">${esc(state.path)}</p><div class="row"><button data-do="storage">${I('folder')}Открыть папку</button><button data-do="folder">Папка игры</button></div>
+ content.innerHTML=`<div class="panel"><h2>Память и имя профиля</h2>${profileTools()}</div><div class="panel"><h2>Хранение файлов</h2><p class="hint">${esc(state.path)}</p><div class="row"><button data-do="storage">${I('folder')}Открыть папку</button><button data-do="folder">Папка игры</button></div>
  <p>Чтобы сменить диск, закрой игру и Vayolaunch. Перенеси всю папку вместе с runtime и VayolaunchData.</p></div>
  <div class="panel"><h2>Запуск Minecraft</h2><p>Vayolaunch сам запускает Minecraft Java Edition. Java 8, 17, 21 и 25 уже в комплекте. Файлы игры и библиотеки загружаются при первом запуске каждой версии.</p>
  <button class="primary" data-do="account">${I('account')}Игровой профиль</button></div>
  <div class="panel"><h3>Версии Minecraft · ${state.count}</h3><p>Список доступен без интернета. Обновление проверит новые версии в каталогах Mojang и Fabric.</p><button data-do="updateList">${I('refresh')}Обновить список версий</button></div>
- <div class="panel"><h3>Vayolaunch · 0.4.1 Alpha</h3><small>Windows x64 · Vanilla, Fabric и Forge · Каталог Modrinth · Скины Ely.by через CustomSkinLoader. Независимый проект, не связан с Mojang или Microsoft.</small></div>`;
+ <div class="panel"><h3>Vayolaunch · 0.5.0 Alpha</h3><small>Windows x64 · Vanilla, Fabric и Forge · Каталог Modrinth · Скины Ely.by через CustomSkinLoader. Независимый проект, не связан с Mojang или Microsoft.</small></div>`;
 }
 function ask(title,body,label,fn){
  modal.innerHTML='<h2>'+esc(title)+'</h2>'+body+'<div class="actions"><button data-do="cancel">Отмена</button><button class="primary" data-do="ok">'+esc(label)+'</button></div>';
@@ -269,7 +321,8 @@ document.addEventListener('click',e=>{
  if(!v) return picker();
  apply(await api('choose',{mc:v.Version,loader:v.Fabric?'Fabric':'Vanilla',skins:v.Skins}));show('home');return;
  }
- if(d.page){if(d.page==='profiles'||d.page==='friends')await sync();return show(d.page)}
+ if(d.section){section=d.section;localQuery='';return show('library')}
+ if(d.page){if(d.page==='library'){section='mod';localQuery='';await sync()}if(d.page==='profiles'||d.page==='friends')await sync();return show(d.page)}
  if(d.cat){kind=d.cat;query='';offset=0;return show('discover')}
  if(d.id){apply(await api('select',{id:d.id}));return show('home')}
  if(d.install)return ask(d.title,'<p>'+(kind==='modpack'?'Сборка установится в отдельный профиль Vayolaunch.':'Профиль «'+esc(p.Name)+'» · '+esc(p.MC)+'. Загрузим файлы с Modrinth вместе с обязательными зависимостями.')+'</p><small>Устанавливай дополнения только от авторов, которым доверяешь. Перед установкой закрой игру.</small>','Установить',()=>perform('install',{name:d.install,kind}));
@@ -289,8 +342,20 @@ document.addEventListener('click',e=>{
  <small>Копируй только проверенные моды. На следующем шаге укажи ту же версию игры и загрузчик, что в старом лаунчере.</small>`,'Выбрать версию',()=>picker(true,{query:$('#sourcePath').value,mods:$('#copyMods').checked}));break;
  case 'browseGame':{const path=await api('browseGame');if(path)$('#sourcePath').value=path;break}
  case 'bestiaLink':await api('bestiaLink');break;
- case 'bestia':
- ask('Señor Bestia · Forge 1.20.1',`<p>Скачай senorbestia-1.0.0.jar по ссылке BloqueDeLava. В проводнике выбери «Копировать как путь» и вставь сюда.</p><button data-do="bestiaLink">Открыть TeraBox</button><label>Путь к файлу<input id="jarPath" placeholder="senorbestia-1.0.0.jar"></label><small>Проверим копию через Microsoft Defender и создадим отдельный профиль. Проверка не гарантирует безопасность. Игра не запустится автоматически.</small>`,'Проверить и добавить',async()=>{toast('Проверка JAR…',false,true);apply(await api('bestia',{query:$('#jarPath').value}));show('profiles');toast('Профиль Señor Bestia создан')});break;
+ case 'editProfile':
+ ask('Настройки профиля',`<label>Название<input id="profileTitle" maxlength="36" value="${esc(p.Name)}"></label><label>Лимит памяти Java<select id="ram">${Array.from({length:16},(_,i)=>'<option value="'+(i+1)+'" '+(p.Memory===i+1?'selected':'')+'>'+(i+1)+' ГБ</option>').join('')}</select></label><p>Оставь достаточно памяти для Windows и других программ. По умолчанию игре доступно 3 ГБ.</p>`,'Сохранить',async()=>{apply(await api('editProfile',{memory:Number($('#ram').value),name:$('#profileTitle').value}));show();toast('Настройки сохранены')});break;
+ case 'toggle':{
+ const off=d.off==='true',change=async()=>{apply(await api('toggle',{kind:section,name:d.name,off}));show();toast(off?'Дополнение включено':'Дополнение отключено')};
+ if(!off&&section==='mod')return ask('Отключить мод?','<p>'+esc(d.name)+'</p><small>Без него могут перестать работать другие моды. Перед запуском сделай копию мира. Мод можно включить снова.</small>','Отключить',change);
+ return change()}
+ case 'backup':case 'restore':{
+ const restore=d.do==='restore';
+ return ask(restore?'Восстановить копию?':'Создать копию мира?', '<p>'+esc(d.name)+'</p><small>'+(restore?'Создадим отдельную папку в saves. Название мира в Minecraft может совпадать с оригиналом.':'Скопируем все файлы мира в папку backups профиля. Убедись, что на диске достаточно места.')+'</small>',restore?'Восстановить':'Создать копию',async()=>{toast('Копирую мир…',false,true);const name=await api(d.do,{name:d.name});section=restore?'world':'backup';localQuery='';show('library');toast('Готово · '+name)})}
+ case 'clearLocal':localQuery='';show();break;
+ case 'backups':return api('backups');
+ case 'browseJar':try{const file=await api('browseJar');if(file)$('#jarPath').value=file}catch(e){$('#browseError').textContent=e.message}break;
+ case 'localJar':return jarDialog(false);
+ case 'bestia':return jarDialog(true);
  case 'new':return picker(true);
  case 'versions':return picker();
  case 'withskins':await picker();$('#group').value='skins';$('#group').onchange();break;

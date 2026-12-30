@@ -11,7 +11,8 @@ $('a[href="#skins"]').onclick=()=>$('#skins').open=true;
 const gallery=$('#gallery'),slides=[
  ['home.png','Главное окно Vayolaunch'],
  ['forge.png','Выбор версии и загрузчика'],
- ['friends.png','Друзья и комнаты LAN+']
+ ['friends.png','Друзья и комнаты LAN+'],
+ ['library.png','Библиотека дополнений и миров']
 ];
 let slide=0;
 function select(n){
@@ -55,8 +56,8 @@ $('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1);
 render();
 $('#copy').onclick=async()=>{
  const b=$('#copy');
- try{await navigator.clipboard.writeText($('code').textContent);b.textContent='Скопировано'}catch{
- const sel=getSelection(),range=document.createRange();range.selectNodeContents($('code'));sel.removeAllRanges();sel.addRange(range);b.textContent='Сумма выделена. Нажми Ctrl+C'
+ try{await navigator.clipboard.writeText($('#setupHash').textContent);b.textContent='Скопировано'}catch{
+ const sel=getSelection(),range=document.createRange();range.selectNodeContents($('#setupHash'));sel.removeAllRanges();sel.addRange(range);b.textContent='Сумма выделена. Нажми Ctrl+C'
  }
  setTimeout(()=>b.textContent='Скопировать SHA-256',3200)
 };

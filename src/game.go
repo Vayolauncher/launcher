@@ -445,7 +445,7 @@ func (pl launchPlan) command(user identity) []string {
 	if user.Online {
 		legacy = "token:" + user.Token + ":" + user.UUID
 	}
-	sub := strings.NewReplacer("${auth_player_name}", user.Name, "${auth_uuid}", user.UUID, "${auth_access_token}", user.Token, "${auth_session}", legacy, "${version_name}", pl.version, "${version_type}", pl.kind, "${game_directory}", pl.game, "${assets_root}", pl.assets, "${assets_index_name}", pl.index, "${game_assets}", pl.legacy, "${user_properties}", "{}", "${user_type}", user.Type, "${clientid}", user.Client, "${auth_xuid}", user.XUID, "${classpath}", cp, "${classpath_separator}", ";", "${library_directory}", join(pl.base, "libraries"), "${natives_directory}", pl.natives, "${launcher_name}", "Vayolaunch", "${launcher_version}", "0.4.1")
+	sub := strings.NewReplacer("${auth_player_name}", user.Name, "${auth_uuid}", user.UUID, "${auth_access_token}", user.Token, "${auth_session}", legacy, "${version_name}", pl.version, "${version_type}", pl.kind, "${game_directory}", pl.game, "${assets_root}", pl.assets, "${assets_index_name}", pl.index, "${game_assets}", pl.legacy, "${user_properties}", "{}", "${user_type}", user.Type, "${clientid}", user.Client, "${auth_xuid}", user.XUID, "${classpath}", cp, "${classpath_separator}", ";", "${library_directory}", join(pl.base, "libraries"), "${natives_directory}", pl.natives, "${launcher_name}", "Vayolaunch", "${launcher_version}", "0.5.0")
 	args := []string{"-Xmx3G", "-Djava.io.tmpdir=" + join(root, "Temp"), "-Dlog4j2.formatMsgNoLookups=true"}
 	if pl.logArg != "" {
 		args = append(args, pl.logArg)
@@ -549,7 +549,11 @@ func play(p Profile, nick string) error {
 	if e != nil {
 		return e
 	}
-	cmd := exec.Command(java, pl.command(user)...)
+	args := pl.command(user)
+	if p.Memory >= 1 && p.Memory <= 16 {
+		args[0] = fmt.Sprintf("-Xmx%dG", p.Memory)
+	}
+	cmd := exec.Command(java, args...)
 	cmd.Dir = p.game()
 	// Keep early clients that still resolve %APPDATA% inside this profile.
 	appdata := join(p.dir(), "local-data")

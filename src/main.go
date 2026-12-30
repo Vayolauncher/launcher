@@ -39,12 +39,15 @@ var progress atomic.Value
 
 type Object = map[string]any
 type Request struct {
+	Off                                             bool
+	Memory                                          int
 	Mods                                            bool
 	Action, ID, Nick, Query, Kind, MC, Name, Loader string
 	Skins                                           bool
 	Offset                                          int
 }
 type Profile struct {
+	Memory                      int
 	ID, Name, MC, Loader, Build string
 	Counts                      map[string]int
 	Ely, Rooms                  bool
@@ -109,6 +112,7 @@ func list() []Profile {
 			if read(join(p.dir(), "profile.json"), &stored) != nil || !validID(stored.MC) {
 				continue
 			}
+			p.Memory = stored.Memory
 			p.Name, p.MC, p.Loader, p.Build = stored.Name, stored.MC, stored.Loader, stored.Build
 		} else {
 			var info struct {
@@ -146,6 +150,9 @@ func list() []Profile {
 					break
 				}
 			}
+		}
+		if p.Memory < 1 || p.Memory > 16 {
+			p.Memory = 3
 		}
 		for k, sub := range folders {
 			entries, _ := os.ReadDir(join(p.game(), sub))
@@ -230,7 +237,45 @@ func action(r Request) (any, error) {
 	if session.Name != "" {
 		self = session.Name
 	}
+	if running.Load() && (r.Action == "toggle" || r.Action == "backup" || r.Action == "restore" || r.Action == "localJar" || r.Action == "editProfile") {
+		return nil, errors.New("Сначала закрой игру")
+	}
 	switch r.Action {
+	case "browseJar":
+		return browseJar()
+	case "library":
+		return localList(p)
+	case "toggle":
+		if e := toggleLocal(p, r); e != nil {
+			return nil, e
+		}
+	case "backup", "restore":
+		return copyWorld(p, r.Name, r.Action == "restore")
+	case "backups":
+		dir := localFolder(p, "backup", false)
+		if e := safeDirectory(dir); e != nil {
+			return nil, e
+		}
+		return nil, openPath(dir)
+	case "localJar":
+		if e := installLocal(p, r.Query); e != nil {
+			return nil, e
+		}
+	case "editProfile":
+		name := strings.TrimSpace(r.Name)
+		if name == "" || len(name) > 160 || strings.ContainsAny(name, "\r\n\x00#\\") || r.Memory < 1 || r.Memory > 16 {
+			return nil, errors.New("Проверь имя и объём памяти")
+		}
+		file := join(p.dir(), "profile.json")
+		var orig Profile
+		if e := read(file, &orig); e != nil {
+			return nil, errors.New("Для старого профиля сначала используй импорт папки")
+		}
+		orig.Memory = r.Memory
+		orig.Name = name
+		if e := save(file, orig); e != nil {
+			return nil, e
+		}
 	case "browseGame":
 		return browseGame()
 	case "bestiaLink":

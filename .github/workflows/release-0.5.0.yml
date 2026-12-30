@@ -1,0 +1,51 @@
+name: Vayolaunch 0.5.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-0.5.0.yml']
+permissions:
+  contents: write
+concurrency: vayolaunch-release-0.5.0
+jobs:
+  publish:
+    if: github.repository == 'Vayolauncher/launcher' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: src/go.mod
+          cache: false
+      - name: Test and package Windows x64
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nsis zip
+          python3 scripts/build.py --full
+          mkdir outputs
+          mv Vayolaunch-Setup-0.5.0.exe Vayolaunch-0.5.0-win64.zip outputs/
+          base=https://vayolaunch.buddingleaf1024.chatgpt.site
+          for name in Vayolaunch-Web-Setup-0.5.0.exe Vayolaunch-0.5.0-update.zip; do
+            curl -fsSL --retry 3 --max-time 120 "$base/$name?v=050" -o "outputs/$name"
+          done
+          echo 'b03da97d40a34831ca4885bf0c4863d77a2089653d2f0c6e084fb07197989af5  outputs/Vayolaunch-Web-Setup-0.5.0.exe' | sha256sum -c -
+          echo 'e254eaae7375f722b823b2a9f8ebc5eba9276d578fd5fe165dbf61de966bc99e  outputs/Vayolaunch-0.5.0-update.zip' | sha256sum -c -
+          unzip -q outputs/Vayolaunch-0.5.0-update.zip -d check-update
+          diff -qr src check-update/Vayolaunch/sources/Vayolaunch
+          git archive --format=zip --prefix=Vayolaunch-0.5.0/ -o outputs/Vayolaunch-0.5.0-source.zip "$GITHUB_SHA"
+          for file in outputs/*.zip; do unzip -tq "$file"; done
+          (cd Vayolaunch && sha256sum --quiet -c SHA256.txt)
+          (cd outputs && sha256sum * > ../SHA256SUMS.txt)
+          mv SHA256SUMS.txt outputs/
+      - name: Publish latest release and verify assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.5.0 --target "$GITHUB_SHA" --latest --title 'Vayolaunch 0.5.0' --notes-file RELEASE-0.5.0.md outputs/*
+          gh release view v0.5.0 --json url,assets,isDraft,isPrerelease --jq '{url,isDraft,isPrerelease,files:[.assets[]|{name,size}]}'
+          gh release download v0.5.0 --dir verify
+          (cd verify && sha256sum -c SHA256SUMS.txt)
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)" = v0.5.0

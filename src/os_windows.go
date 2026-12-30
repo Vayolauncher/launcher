@@ -81,3 +81,38 @@ func browseGame() (string, error) {
 	}
 	return syscall.UTF16ToString(path[:]), nil
 }
+
+func browseJar() (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	var file [32768]uint16
+	filter := []uint16{'J', 'A', 'R', 0, '*', '.', 'j', 'a', 'r', 0, 0}
+	type openFile struct {
+		size                           uint32
+		owner, instance                uintptr
+		filter, custom                 *uint16
+		maxCustom, index               uint32
+		file                           *uint16
+		maxFile                        uint32
+		fileTitle                      *uint16
+		maxTitle                       uint32
+		initial, title                 *uint16
+		flags                          uint32
+		offset, extension              uint16
+		def                            *uint16
+		data, hook, template, reserved uintptr
+		reserved2, flagsEx             uint32
+	}
+	dlg := openFile{filter: &filter[0], file: &file[0], maxFile: uint32(len(file)), title: ptr("Выбери мод Minecraft"), flags: 0x80000 | 0x1000 | 0x800 | 0x8 | 0x4}
+	dlg.size = uint32(unsafe.Sizeof(dlg))
+	dll := syscall.NewLazyDLL("comdlg32.dll")
+	ok, _, _ := dll.NewProc("GetOpenFileNameW").Call(uintptr(unsafe.Pointer(&dlg)))
+	if ok == 0 {
+		code, _, _ := dll.NewProc("CommDlgExtendedError").Call()
+		if code != 0 {
+			return "", errors.New("Вставь путь к файлу вручную")
+		}
+		return "", nil
+	}
+	return syscall.UTF16ToString(file[:]), nil
+}
